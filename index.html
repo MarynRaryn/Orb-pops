@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orb Pop VR</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script>
+// Orb Pop: pop as many glowing orbs as you can in 60 seconds.
+AFRAME.registerComponent('orb-game', {
+  init() {
+      this.score = 0;
+          this.timeLeft = 60;
+              this.sinceSpawn = 0;
+                  this.over = false;
+                      this.hud = document.querySelector('#hud');
+                          this.colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#c77dff'];
+                            },
+                              tick(t, dt) {
+                                  if (this.over) return;
+                                      this.timeLeft -= dt / 1000;
+                                          this.sinceSpawn += dt;
+                                              if (this.sinceSpawn > 800) {
+                                                    this.sinceSpawn = 0;
+                                                          this.spawn();
+                                                              }
+                                                                  if (this.timeLeft <= 0) {
+                                                                        this.over = true;
+                                                                              this.hud.setAttribute('value', 'Time up! Score: ' + this.score + '\nReload to play again');
+                                                                                    return;
+                                                                                        }
+                                                                                            this.hud.setAttribute('value', 'Score: ' + this.score + '    Time: ' + Math.ceil(this.timeLeft));
+                                                                                              },
+                                                                                                spawn() {
+                                                                                                    const angle = (Math.random() - 0.5) * Math.PI * 1.2;
+                                                                                                        const r = 3 + Math.random() * 2.5;
+                                                                                                            const orb = document.createElement('a-sphere');
+                                                                                                                orb.setAttribute('class', 'target');
+                                                                                                                    orb.setAttribute('radius', 0.3);
+                                                                                                                        orb.setAttribute('position', {
+                                                                                                                              x: Math.sin(angle) * r,
+                                                                                                                                    y: 1 + Math.random() * 2.2,
+                                                                                                                                          z: -Math.cos(angle) * r
+                                                                                                                                              });
+                                                                                                                                                  const color = this.colors[Math.floor(Math.random() * this.colors.length)];
+                                                                                                                                                      orb.setAttribute('material', 'color: ' + color + '; emissive: ' + color + '; emissiveIntensity: 0.6');
+                                                                                                                                                          orb.setAttribute('animation', 'property: scale; to: 0.01 0.01 0.01; dur: 4000; easing: linear');
+                                                                                                                                                              orb.addEventListener('animationcomplete', () => orb.remove());
+                                                                                                                                                                  orb.addEventListener('click', () => {
+                                                                                                                                                                        if (this.over || orb.popped) return;
+                                                                                                                                                                              orb.popped = true;
+                                                                                                                                                                                    this.score++;
+                                                                                                                                                                                          orb.remove();
+                                                                                                                                                                                              });
+                                                                                                                                                                                                  this.el.appendChild(orb);
+                                                                                                                                                                                                    }
+                                                                                                                                                                                                    });
+                                                                                                                                                                                                    </script>
+                                                                                                                                                                                                    </head>
+                                                                                                                                                                                                    <body>
+                                                                                                                                                                                                    <a-scene orb-game cursor="rayOrigin: mouse" raycaster="objects: .target">
+                                                                                                                                                                                                      <a-sky color="#10102a"></a-sky>
+                                                                                                                                                                                                        <a-plane rotation="-90 0 0" width="30" height="30" color="#1b1b3a"></a-plane>
+                                                                                                                                                                                                          <a-light type="ambient" intensity="0.8"></a-light>
+
+                                                                                                                                                                                                            <a-text id="hud" value="Get ready..." align="center" width="8" position="0 3.8 -4" color="#ffffff"></a-text>
+
+                                                                                                                                                                                                              <a-entity position="0 1.6 0"><a-camera></a-camera></a-entity>
+                                                                                                                                                                                                                <a-entity laser-controls="hand: left" raycaster="objects: .target"></a-entity>
+                                                                                                                                                                                                                  <a-entity laser-controls="hand: right" raycaster="objects: .target"></a-entity>
+                                                                                                                                                                                                                  </a-scene>
+                                                                                                                                                                                                                  </body>
+                                                                                                                                                                                                                  </html>
+                                                                                                                                                                                                                  
